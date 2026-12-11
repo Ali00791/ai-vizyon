@@ -134,13 +134,18 @@ function etkVarMi(liste, id) {
 
 /* Yönetici: kişiyi etkinliğe seçer (d=katilacak) ya da seçimi kaldırır (d boş). */
 function etkSec(p) {
-  if (!etkYetkili(p)) return { ok: false, hata: 'yetkisiz' };
+  // Katılımcı seçmek herkese açık; yalnız "katıldı" olmuş kaydı değiştirmek yönetici işi.
+  const yon = etkYetkili(p);
   const e = String(p.e || ''), k = String(p.k || '');
   const d = ['katilacak', 'katildi', ''].indexOf(String(p.d || '')) >= 0 ? String(p.d || '') : null;
   if (d === null) return { ok: false, hata: 'gecersiz durum' };
   const l = etkListe();
   if (!etkVarMi(l.etkinlikler, e) || !etkVarMi(l.kisiler, k)) return { ok: false, hata: 'bulunamadi' };
-  etkSayfa(ETK_KATILIM, ['Zaman', 'Etkinlik', 'Kişi', 'Durum', 'Kaydeden']).appendRow([new Date(), e, k, d, 'yonetici']);
+  if (!yon) {
+    if (d === 'katildi') return { ok: false, hata: 'yetkisiz' };
+    if ((etkKatilimHaritasi()[e + '|' + k] || '') === 'katildi') return { ok: false, hata: 'yetkisiz' };
+  }
+  etkSayfa(ETK_KATILIM, ['Zaman', 'Etkinlik', 'Kişi', 'Durum', 'Kaydeden']).appendRow([new Date(), e, k, d, yon ? 'yonetici' : 'sayfa']);
   return { ok: true };
 }
 
