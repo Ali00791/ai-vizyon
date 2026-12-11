@@ -188,7 +188,7 @@ dialog textarea{min-height:8rem;resize:vertical}
 /* ---------- Metinler ---------- */
 var T={
  tr:{baslik:"SASA AI Takımı Etkinlik Takvimi",alt:"PTA · Filament · Elyaf AI Ekibi",paylas:"Fikir / Yorum Paylaş",yon:"Yönetici",yonCik:"Yönetici: Çıkış",
-  pano:"Katılım Panosu",panoAltK:"Kendi etkinlik gününüzde ya da sonrasında hücrenize tıklayıp katılımınızı onaylayın.",panoAltY:"Yönetici modu: hücreye tıklayınca kişi etkinliğe seçilir ya da seçim kaldırılır.",
+  secIcinGiris:"Katılımcı seçmek için yönetici şifresini girin.",pano:"Katılım Panosu",panoAltK:"Kendi etkinlik gününüzde ya da sonrasında hücrenize tıklayıp katılımınızı onaylayın.",panoAltY:"Yönetici modu: hücreye tıklayınca kişi etkinliğe seçilir ya da seçim kaldırılır.",
   lgSecildi:"Katılacak",lgKatildi:"Katıldı",akis:"Fikir ve Yorumlar",akisAlt:"Etkinliklerden sonra ekibin paylaştıkları",
   yeniEtk:"Yeni Etkinlik",yeniKisi:"Yeni Kişi",ekle:"Ekle",phEtkAd:"Etkinlik adı",phKisi:"Ad Soyad",
   ekip:"AI Ekibi",katilacak:"Katılacak",katildi:"Katıldı",tumu:"Tümü",
@@ -203,7 +203,7 @@ var T={
   sifreYanlis:"Şifre doğru değil.",kaldirSor:function(a){return a+" listeden kaldırılsın mı? (Kayıtlar silinmez.)";},yorumSil:"Bu paylaşım yayından kaldırılsın mı?",
   kayitYok:"Kayıt bağlantısı yok.",yukleniyor:"Yükleniyor…"},
  en:{baslik:"SASA AI Team Event Calendar",alt:"PTA · Filament · Fiber AI Team",paylas:"Share Idea / Comment",yon:"Admin",yonCik:"Admin: Sign Out",
-  pano:"Attendance Board",panoAltK:"On or after your event day, click your cell to confirm attendance.",panoAltY:"Admin mode: click a cell to select a person for the event or remove the selection.",
+  secIcinGiris:"Enter the admin password to select participants.",pano:"Attendance Board",panoAltK:"On or after your event day, click your cell to confirm attendance.",panoAltY:"Admin mode: click a cell to select a person for the event or remove the selection.",
   lgSecildi:"Will Attend",lgKatildi:"Attended",akis:"Ideas and Comments",akisAlt:"What the team shared after the events",
   yeniEtk:"New Event",yeniKisi:"New Person",ekle:"Add",phEtkAd:"Event name",phKisi:"Full name",
   ekip:"AI Team",katilacak:"Will Attend",katildi:"Attended",tumu:"All",
@@ -229,7 +229,7 @@ function t(k){var v=T[dil][k];return v;}
 /* ---------- Başlangıç verisi (kayıt bağlantısı yokken gösterilir) ---------- */
 var BAS={bugun:"",etkinlikler:[{id:"e1",ad:"Dijital Dönüşüm Semineri",tarih:"2026-12-15"},{id:"e2",ad:"Dijital Dönüşüm Eğitimi",tarih:"2026-12-24"}],
  kisiler:["Ali Telek","Ali Polat","Ali Çetin","Emre Aytan","Ergin Erdoğan","Sabah Yetkin Yazıcı","Yılmaz Toksoz","Okan Karagul","Kübra Mete","Serhan Kuyumcu"].map(function(a,i){return {id:"k"+(i+1),ad:a};}),
- katilim:[["e1",1],["e1",2],["e1",4],["e2",3],["e2",5],["e2",10]].map(function(x){return {e:x[0],k:"k"+x[1],d:"katilacak"};}),yorumlar:[]};
+ katilim:[],yorumlar:[]};
 
 /* ---------- Kayıt bağlantısı ---------- */
 var API=(typeof window.OY_API==="string"&&/^https?:\/\//.test(window.OY_API))?window.OY_API:"";
@@ -286,7 +286,7 @@ function tablo(){
   V.kisiler.forEach(function(k,ki){
     h+='<tr><td class="nm"><small>'+(ki+1)+'</small>'+esc(k.ad)+(anahtar?' <button class="x" type="button" data-gizle="'+k.id+'" data-ad="'+esc(k.ad)+'" title="×">×</button>':'')+'</td>';
     V.etkinlikler.forEach(function(e,i){
-      var d=durum(e.id,k.id),gun=gunFark(e.tarih)<=0,act=bagli&&(anahtar||(d==="katilacak"&&gun));
+      var d=durum(e.id,k.id),gun=gunFark(e.tarih)<=0,act=bagli;
       var cls="cell"+(d==="katilacak"?" k":d==="katildi"?" y":" add")+(act?" act":"");
       var ic=d==="katildi"?'<svg class="i" viewBox="0 0 24 24"><path d="m5 12 5 5 9-11"/></svg>'+esc(t("katildi")):d==="katilacak"?esc(t("katilacak")):(anahtar?"+":"");
       h+='<td class="c" style="'+stil(i)+'"><button type="button" class="'+cls+'" data-e="'+e.id+'" data-k="'+k.id+'" data-d="'+d+'"'+(act?'':' tabindex="-1"')+'>'+ic+'</button></td>';});
@@ -324,6 +324,10 @@ document.getElementById("tablo").addEventListener("click",async function(ev){
     if(r2&&r2.ok){V.katilim=V.katilim.filter(function(x){return !(x.e===e&&x.k===k);});if(yeni)V.katilim.push({e:e,k:k,d:yeni});ciz();}
     else{toast(r2&&r2.hata==="yetkisiz"?t("sifreYanlis"):t("hata"));b.disabled=false;}
     return;
+  }
+  if(d!=="katilacak"||gunFark(etk(e).e.tarih)>0){
+    if(d==="katildi")return;
+    document.getElementById("sifre").value="";document.getElementById("sMsg").textContent=t("secIcinGiris");dS.showModal();return;
   }
   if(d==="katilacak"){
     var ee=etk(e);if(!confirm(t("onayKatil")(kisiAd(k),ee.e.ad)))return;

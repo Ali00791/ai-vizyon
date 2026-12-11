@@ -22,7 +22,7 @@ const ETK_BASLANGIC = {
   ],
   kisiler: ['Ali Telek', 'Ali Polat', 'Ali Çetin', 'Emre Aytan', 'Ergin Erdoğan', 'Sabah Yetkin Yazıcı',
     'Yılmaz Toksoz', 'Okan Karagul', 'Kübra Mete', 'Serhan Kuyumcu'],
-  katilim: [['e1', 1], ['e1', 2], ['e1', 4], ['e2', 3], ['e2', 5], ['e2', 10]]   // [etkinlik, kişi sırası]
+  katilim: []   // [etkinlik, kişi sırası]; seçimleri yönetici sayfadan yapar
 };
 
 /* doGet içinden çağrılır: islem "etk_" ile başlayan istekler. */
