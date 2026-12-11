@@ -17,6 +17,7 @@ function doGet(e) {
     else if (p.islem === 'var') sonuc = fikirVarMi(p);
     else if (p.islem === 'oyvar') sonuc = oyVarMi(p);
     else if (p.islem === 'oneriler') sonuc = fikirListe(p);
+    else if (String(p.islem || '').indexOf('etk_') === 0) sonuc = etkinlikGet(p);   // Etkinlik.gs
     else sonuc = { ok: false, hata: 'bilinmeyen islem' };
   } catch (err) {
     sonuc = { ok: false, hata: String(err) };
@@ -115,6 +116,7 @@ function doPost(e) {
     const v = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (v.islem === 'oneri') sonuc = fikirYaz(v);
     else if (v.islem === 'oy') sonuc = oyYaz(v);
+    else if (String(v.islem || '').indexOf('etk_') === 0) sonuc = etkinlikPost(v);   // Etkinlik.gs
     else sonuc = { ok: false, hata: 'bilinmeyen islem' };
   } catch (err) {
     sonuc = { ok: false, hata: String(err) };

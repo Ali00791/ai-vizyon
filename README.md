@@ -7,6 +7,8 @@
 | `oy-yonetim.html` | Oylama yönetimi: sayım, geçerli oylar, tüm oy izi |
 | `fikir.html` | Fikir portalı: 4 adımda öneri toplama, asistan ipuçları, TR/EN |
 | `fikir-yonetim.html` | Fikir yönetimi: birim dağılımı, etki–yapılabilirlik ızgarası, puana göre liste, CSV |
+| `etkinlik.html` | SASA AI Takımı Etkinlik Takvimi: kişi × etkinlik katılım panosu, katılım onayı, fikir ve yorum akışı, TR/EN |
+| `Etkinlik.gs` | Etkinlik takviminin Apps Script kodu (Code.gs ile aynı projeye ayrı dosya olarak eklenir) |
 | `ayar.js` | Kayıtların yazılacağı adres (tek satır) |
 | `Code.gs` | Oyları ve fikirleri Google E-Tablosu'na yazan Apps Script kodu |
 
@@ -45,3 +47,11 @@ Alan adı `CNAME` dosyasında; Cloudflare'de `vizyon` CNAME kaydı `ali00791.git
 
 ## Şirket içi portala taşıma
 Sayfalar tek başına çalışan HTML dosyalarıdır. Portal sunucusuna taşınırken yalnızca kayıt adresi değişir: `ayar.js` içindeki adres, portalda aynı işlemleri (`oy`, `liste`, `oneri`, `var`, `oneriler`) karşılayan bir uç noktaya çevrilir. Asistan ipuçları o aşamada yerel modele bağlanabilir.
+
+## Etkinlik Takvimi
+
+- Adres: `https://vizyon.ustamai.com/etkinlik`
+- Apps Script projesine `Etkinlik.gs` ayrı dosya olarak eklenir; `Code.gs` içindeki `doGet` ve `doPost` yönlendirmesi bu depodaki gibi olmalıdır. Sonra Deploy > Manage deployments > düzenle > New version.
+- Kayıtlar `EtkListe`, `EtkKatilim`, `EtkYorum` sayfalarına yazılır; ilk açılışta başlangıç listesi kendiliğinden oluşur.
+- Yönetici girişi `YONETIM_SIFRESI` ile yapılır: kişiyi etkinliğe seçer, etkinlik/kişi ekler, yorumu yayından kaldırır.
+- Katılımcı, etkinlik günü ve sonrasında kendi hücresine tıklayarak katılımını onaylar ve fikir/yorum paylaşır.
